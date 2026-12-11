@@ -671,7 +671,7 @@ const sneeuwstageGroepen = [
 
     "Lena Vandenbussche", "Nova De Jonghe", "Arnaud Coreelman",
 
-    "Mateo Schoonjans", "Niels De Brauwere", "Gaspard Vanneste",
+    "Niels De Brauwere", "Gaspard Vanneste",
 
     "Wout Vandenbulcke", "Joppe Steurbaut"
 
@@ -779,7 +779,7 @@ function SneeuwstageGroepen() {
 
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-white/85">
 
-          <span className="rounded-full bg-white/10 px-3 py-2">👥 51 deelnemers</span>
+          <span className="rounded-full bg-white/10 px-3 py-2">👥 {sneeuwstageGroepen.reduce((totaal, groep) => totaal + groep.leden.length, 0)} deelnemers</span>
 
           <span className="rounded-full bg-white/10 px-3 py-2">🎿 4 skigroepen</span>
 
