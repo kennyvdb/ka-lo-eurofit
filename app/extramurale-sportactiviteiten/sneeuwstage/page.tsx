@@ -2,6 +2,7 @@
 
 import AppShell from "@/components/AppShell";
 import SneeuwstageKamers from "@/components/sneeuwstage/SneeuwstageKamers";
+import BattleAhrntal, { useBattleAccess } from "@/components/sneeuwstage/BattleAhrntal";
 
 import BaseHero from "@/components/heroes/BaseHero";
 
@@ -33,7 +34,7 @@ type Tab =
 
   | "brochure"
 
-  | "faq";
+  | "faq" | "battle";
 
 type ChecklistItem = {
 
@@ -110,6 +111,7 @@ const tabs: {
   { id: "brochure", icon: "📖", label: "Reisbrochure" },
 
   { id: "faq", icon: "❓", label: "FAQ" },
+  { id: "battle", icon: "⚔️", label: "The Battle of Ahrntal" },
 
 ];
 
@@ -1046,6 +1048,8 @@ function Reisbrochure() {
 export default function SneeuwstagePage() {
 
   const [activeTab, setActiveTab] = useState<Tab>("info");
+  const battleAccess = useBattleAccess();
+  useEffect(() => { if (!battleAccess && activeTab === "battle") setActiveTab("info"); }, [battleAccess, activeTab]);
 
   const [checked, setChecked] = useState<Record<string, boolean>>(
 
@@ -1279,7 +1283,7 @@ export default function SneeuwstagePage() {
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-8">
 
-          {tabs.map((tab) => {
+          {tabs.filter(tab => tab.id !== "battle" || battleAccess).map((tab) => {
 
             const active = activeTab === tab.id;
 
@@ -1385,6 +1389,7 @@ export default function SneeuwstagePage() {
 
       \=================================================== */}
 
+      {activeTab === "battle" && battleAccess && <BattleAhrntal />}
       {activeTab === "materiaal" && <EigenMateriaal />}
 
       {activeTab === "info" && (

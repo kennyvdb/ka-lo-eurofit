@@ -1,6 +1,7 @@
 "use client";
 import AppShell from "@/components/AppShell";
 import SneeuwstageKamers from "@/components/sneeuwstage/SneeuwstageKamers";
+import BattleAhrntal, { useBattleAccess } from "@/components/sneeuwstage/BattleAhrntal";
 import BaseHero from "@/components/heroes/BaseHero";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
@@ -9,7 +10,7 @@ const supabase = createClient();
 /* ============================================================
    TYPES
 \============================================================ */
-type LeerkrachtTab = "overzicht" | "keuzes" | "kamers";
+type LeerkrachtTab = "overzicht" | "keuzes" | "kamers" | "battle";
 type Profiel = {
   id: string;
   volledige_naam: string | null;
@@ -109,6 +110,8 @@ function ervaringLabel(value: string | null) {
 \============================================================ */
 export default function SneeuwstageLeerkrachtPage() {
   const [actieveTab, setActieveTab] = useState<LeerkrachtTab>("overzicht");
+  const battleAccess = useBattleAccess(true);
+  useEffect(() => { if (!battleAccess && actieveTab === "battle") setActieveTab("overzicht"); }, [battleAccess, actieveTab]);
   const [loading, setLoading] = useState(true);
   const [allowed, setAllowed] = useState(false);
   const [profiel, setProfiel] = useState<Profiel | null>(null);
@@ -579,7 +582,8 @@ export default function SneeuwstageLeerkrachtPage() {
           { id: "overzicht", icoon: "📊", titel: "Overzicht" },
           { id: "keuzes", icoon: "🎿", titel: "Ski & materiaal" },
           { id: "kamers", icoon: "🛏️", titel: "Kamerverdeling" },
-        ] as const).map((tab) => (
+          { id: "battle", icoon: "⚔️", titel: "The Battle of Ahrntal" },
+        ] as const).filter(tab => tab.id !== "battle" || battleAccess).map((tab) => (
           <button
             key={tab.id}
             id={`snow-tab-${tab.id}`}
@@ -595,6 +599,7 @@ export default function SneeuwstageLeerkrachtPage() {
           </button>
         ))}
       </nav>
+      {actieveTab === "battle" && battleAccess && <div id="snow-panel-battle" role="tabpanel" aria-labelledby="snow-tab-battle"><BattleAhrntal beheer /></div>}
       {actieveTab === "kamers" && (
         <div id="snow-panel-kamers" role="tabpanel" aria-labelledby="snow-tab-kamers">
           <SneeuwstageKamers beheer />
